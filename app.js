@@ -24,7 +24,75 @@ function cafeCard(i){let coffee=['Coffee & Espresso','Iced Drinks'].includes(i.c
 function bookCard(i){let formats=i.special?['Special edition']:['Paperback','Hardcover','Special edition'];return `<article class="product"><div class="book-tag"><span class="tag">${i.original?'Invented story':'Real title'}</span>${i.popular?'<span class="tag">Popular +$2</span>':''}</div><h3>${esc(i.name)}</h3><p class="author">${esc(i.author)}</p><p class="description">${esc(i.category)}${i.special?' · Collector’s shelf':''}</p><select id="format-${esc(i.id)}" aria-label="Format for ${esc(i.name)}">${formats.map(f=>`<option value="${f}">${f} · ${money(bookPrice(i,f))}</option>`).join('')}</select><div class="product-bottom"><span class="muted" style="font-size:12px">${i.special?'Shop special edition':'Choose your format'}</span><button class="small" onclick="addBook(${esc(JSON.stringify(i.id))})">Add to bag</button></div></article>`}
 function filter(c){state.category=c;render()}
 function put(item){let cart=data.carts[state.shop],found=cart.find(x=>x.key===item.key);if(found)found.qty++;else cart.push({...item,qty:1});persist();basket();toast('Added '+item.name)}
-function addCafe(id){let i=cafe.find(x=>x.id===id),opt=document.getElementById('opt-'+id)?.value||'';put({key:id+opt,name:i.name,detail:opt,price:i.price})}
+// Each menu item has two curated complementary choices, in both directions.
+const cafePairings={
+ 'Espresso':['Butter Croissant','Chocolate Chip Cookie','Buttery pastry or chocolate balances the bold espresso.'],
+ 'Americano':['Blueberry Muffin','Vanilla Danish','A fruity muffin or delicate pastry complements the roast.'],
+ 'Cappuccino':['Chocolate Croissant','Cinnamon Roll','Flaky pastry and cinnamon go beautifully with creamy coffee.'],
+ 'Vanilla Latte':['Butter Croissant','Chocolate Chip Cookie','Vanilla pairs beautifully with buttery pastry and chocolate.'],
+ 'Caramel Macchiato':['Cinnamon Roll','Blondie','Warm cinnamon and brown-sugar flavors complement the caramel.'],
+ 'Mocha':['Chocolate Croissant','Sugar Cookie','Choose rich chocolate or a simple, buttery cookie.'],
+ 'Iced Vanilla Latte':['Vanilla Danish','Blueberry Muffin','Light pastries go especially well with cool vanilla coffee.'],
+ 'Iced Caramel Latte':['Blondie','Cinnamon Roll','Brown sugar and cinnamon complement the caramel.'],
+ 'Iced Mocha':['Chocolate Chip Cookie','Fudge Brownie','Chocolate and cool mocha make a classic pairing.'],
+ 'Iced Coffee':['Butter Croissant','Grilled Cheese','A crisp croissant or toasted cheese sandwich complements the roast.'],
+ 'Vanilla Frappé':['Sugar Cookie','Blueberry Muffin','Simple vanilla and fruity blueberry are lovely together.'],
+ 'Chocolate Frappé':['Chocolate Chip Muffin','Blondie','Enjoy a chocolatey muffin or a caramel-like blondie.'],
+ 'Classic Matcha Latte':['Vanilla Danish','Sugar Cookie','Delicate vanilla and buttery flavors complement earthy matcha.'],
+ 'Strawberry Matcha':['Blueberry Muffin','Vanilla Danish','Berry and vanilla flavors balance the strawberry matcha.'],
+ 'Iced Matcha':['Cucumber Cream Cheese Sandwich','Sugar Cookie','Cool cucumber or a buttery cookie complements fresh matcha.'],
+ 'Chai Latte':['Cinnamon Roll','Blondie','Cinnamon and brown sugar complement the chai spices.'],
+ 'Green Tea':['Avocado Toast','Cucumber Cream Cheese Sandwich','Fresh, savory flavors suit the delicate tea.'],
+ 'Peach Iced Tea':['Caprese Sandwich','Veggie Sandwich','Juicy peach is lovely alongside fresh vegetables and herbs.'],
+ 'Classic Hot Chocolate':['Chocolate Chip Cookie','Butter Croissant','A classic cookie or flaky pastry is lovely with warm cocoa.'],
+ 'Marshmallow Hot Chocolate':['Double Chocolate Cookie','Sugar Cookie','Soft marshmallow pairs nicely with crisp cookies.'],
+ 'White Hot Chocolate':['Blueberry Muffin','Vanilla Danish','A little fruit or delicate vanilla complements white chocolate.'],
+ 'Caramel Hot Chocolate':['Cinnamon Roll','Chocolate Chip Cookie','Cinnamon and chocolate complement the caramel.'],
+ 'Butter Croissant':['Vanilla Latte','Classic Hot Chocolate','A creamy vanilla latte or warm cocoa complements the buttery pastry.'],
+ 'Chocolate Croissant':['Cappuccino','Mocha','Creamy coffee and chocolate are a classic combination.'],
+ 'Cinnamon Roll':['Chai Latte','Caramel Hot Chocolate','Warm spices pair beautifully with chai or caramel cocoa.'],
+ 'Blueberry Muffin':['Americano','Strawberry Matcha','Roasted coffee or a berry matcha complements the blueberries.'],
+ 'Chocolate Chip Muffin':['Chocolate Frappé','Classic Hot Chocolate','These chocolate drinks complement the muffin.'],
+ 'Vanilla Danish':['Classic Matcha Latte','Iced Vanilla Latte','Matcha or vanilla coffee balances the delicate pastry.'],
+ 'Chocolate Chip Cookie':['Vanilla Latte','Classic Hot Chocolate','Creamy vanilla or warm cocoa goes beautifully with chocolate chips.'],
+ 'Double Chocolate Cookie':['Marshmallow Hot Chocolate','Cappuccino','Marshmallow or creamy coffee complements rich chocolate.'],
+ 'Sugar Cookie':['Classic Matcha Latte','Vanilla Frappé','Light matcha or creamy vanilla pairs well with a buttery cookie.'],
+ 'Fudge Brownie':['Iced Mocha','Classic Hot Chocolate','Mocha and cocoa bring out the brownie’s chocolate flavor.'],
+ 'Chocolate Chunk Brownie':['Mocha','White Hot Chocolate','Choose roasted mocha or creamy white chocolate.'],
+ 'Blondie':['Iced Caramel Latte','Chai Latte','Caramel and chai spices complement the brown sugar.'],
+ 'Grilled Cheese':['Iced Coffee','Peach Iced Tea','A cool coffee or fruit tea complements the toasted sandwich.'],
+ 'Caprese Sandwich':['Peach Iced Tea','Green Tea','Light tea suits the fresh tomatoes, mozzarella and basil.'],
+ 'Avocado Toast':['Green Tea','Iced Matcha','Fresh tea complements the creamy avocado.'],
+ 'Veggie Sandwich':['Peach Iced Tea','Iced Matcha','Cool tea pairs beautifully with fresh vegetables.'],
+ 'Pesto Mozzarella Sandwich':['Green Tea','Peach Iced Tea','Light, refreshing tea complements the herby pesto.'],
+ 'Cucumber Cream Cheese Sandwich':['Iced Matcha','Green Tea','The cucumber and cream cheese pair well with delicate tea.']
+};
+function cafeHasCoffeeOption(i){return ['Coffee & Espresso','Iced Drinks'].includes(i.category)}
+function addCafeItem(i,opt=''){
+ if(state.shop!=='cafe'||!i)return;
+ put({key:i.id+opt,name:i.name,detail:opt,price:i.price});
+}
+function addCafe(id){
+ const i=cafe.find(x=>x.id===id);
+ if(!i||state.shop!=='cafe')return;
+ const opt=document.getElementById('opt-'+id)?.value||'';
+ addCafeItem(i,opt);
+ showCafePairings(i);
+}
+function showCafePairings(item){
+ const pairing=cafePairings[item.name];
+ if(!pairing)return;
+ const [first,second,reason]=pairing;
+ const picks=[first,second].map(name=>cafe.find(x=>x.name===name)).filter(Boolean);
+ show(`<div class="eyebrow">The Daily Cup · Added to your order</div><h2>Pairs well with</h2><p class="pairing-added"><strong>${esc(item.name)}</strong> is in your cart.</p><p>${esc(reason)}</p><div class="pairing-options">${picks.map((p,n)=>`<article class="pairing-option"><div><span class="pairing-category">${esc(p.category)}</span><h3>${esc(p.name)}</h3><span class="product-price">${money(p.price)}</span></div><div class="pairing-actions">${cafeHasCoffeeOption(p)?`<select id="pair-opt-${n}" aria-label="Coffee option for ${esc(p.name)}"><option>Regular</option><option>Decaf</option></select>`:''}<button class="small primary" aria-label="Add ${esc(p.name)} to order" onclick="addCafePairing(${esc(JSON.stringify(p.id))},${n})">Add to order</button></div></article>`).join('')}</div><button class="pairing-skip" onclick="closeDialog()">No thanks, keep browsing</button>`);
+}
+function addCafePairing(id,index){
+ const i=cafe.find(x=>x.id===id);
+ if(!i||state.shop!=='cafe')return;
+ const opt=document.getElementById('pair-opt-'+index)?.value||'';
+ addCafeItem(i,opt);
+ closeDialog();
+}
 function addBook(id){let i=allBooks().find(x=>x.id===id),format=document.getElementById('format-'+id).value;put({key:id+format,name:i.name,detail:format,price:bookPrice(i,format)})}
 function qty(index,delta){let c=data.carts[state.shop];c[index].qty+=delta;if(c[index].qty<=0)c.splice(index,1);persist();basket()}
 function total(){return data.carts[state.shop].reduce((s,i)=>s+i.price*i.qty,0)}

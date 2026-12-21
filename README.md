@@ -19,7 +19,7 @@ Visit http://localhost:8000. No installation or build step is needed.
 
 ## Behavior
 
-Each shop has its own basket. Browse by department, search, choose variants and check out with pretend Card, Cash or Mobile payment. All completed orders appear under Receipts. The bookstore awards one stamp per purchase and a free classic bookmark after every third bookstore purchase. Other shops do not award bookstore stamps.
+Each shop has its own basket. The café suggests two complementary menu items after a customer adds any food or drink. Customers can add a pairing directly (with regular/decaf selection where available) or dismiss the suggestion. Browse by department, search, choose variants and check out with pretend Card, Cash or Mobile payment. All completed orders appear under Receipts. The bookstore awards one stamp per purchase and a free classic bookmark after every third bookstore purchase. Other shops do not award bookstore stamps.
 
 Book prices: paperback $7, hardcover $10, special edition $15; popular books add $2. All purchases are pretend, with no tax, real payment or delivery. No payment details are requested.
 
